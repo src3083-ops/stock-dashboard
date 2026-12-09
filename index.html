@@ -1,1329 +1,670 @@
 <!DOCTYPE html>
-
 <html>
-
 <head>
-
-<base target="_top">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>投資資產看板</title>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<style>
-
-body {
-
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-background-color: #f4f6f9;
-
-margin: 0;
-
-padding: 10px;
-
-color: #333;
-
-}
-
-.container {
-
-max-width: 1400px;
-
-margin: 0 auto;
-
-background: #fff;
-
-padding: 15px;
-
-border-radius: 10px;
-
-box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-
-}
-
-.header-bar {
-
-display: flex;
-
-flex-direction: column;
-
-align-items: center;
-
-margin-bottom: 14px;
-
-gap: 8px;
-
-}
-
-.btn-update {
-
-background-color: #2e7d32;
-
-color: white;
-
-border: none;
-
-padding: 10px 24px;
-
-font-size: 15px;
-
-font-weight: bold;
-
-border-radius: 8px;
-
-cursor: pointer;
-
-box-shadow: 0 2px 6px rgba(46, 125, 50, 0.3);
-
-transition: background-color 0.2s;
-
-}
-
-.btn-update:hover {
-
-background-color: #1b5e20;
-
-}
-
-.btn-update:disabled {
-
-background-color: #9e9e9e;
-
-cursor: not-allowed;
-
-}
-
-.status-text {
-
-font-size: 12px;
-
-color: #666;
-
-}
-
-
-
-/* 上方總覽卡片區 */
-
-.summary-grid {
-
-display: grid;
-
-grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-
-gap: 10px;
-
-margin-bottom: 16px;
-
-}
-
-.kpi-card {
-
-background: #f8fafc;
-
-border: 1px solid #e6ebf1;
-
-border-radius: 8px;
-
-padding: 12px;
-
-text-align: left;
-
-}
-
-.kpi-label {
-
-font-size: 12px;
-
-color: #64748b;
-
-margin-bottom: 4px;
-
-}
-
-.kpi-value {
-
-font-size: 18px;
-
-font-weight: 700;
-
-color: #1e293b;
-
-}
-
-.kpi-sub {
-
-font-size: 12px;
-
-color: #64748b;
-
-margin-top: 3px;
-
-}
-
-
-
-.table-wrapper {
-
-overflow-x: auto;
-
-position: relative;
-
-}
-
-table {
-
-width: 100%;
-
-border-collapse: collapse;
-
-font-size: 13px;
-
-white-space: nowrap;
-
-}
-
-th {
-
-background-color: #f4e87c;
-
-color: #222;
-
-font-weight: bold;
-
-padding: 10px 8px;
-
-text-align: right;
-
-border-bottom: 2px solid #dcd060;
-
-}
-
-th:nth-child(1), th:nth-child(2) {
-
-text-align: left;
-
-}
-
-td {
-
-padding: 8px;
-
-border-bottom: 1px solid #eee;
-
-text-align: right;
-
-}
-
-td:nth-child(1), td:nth-child(2) {
-
-text-align: left;
-
-}
-
-td:nth-child(1) {
-
-font-weight: bold;
-
-}
-
-td:nth-child(2) {
-
-color: #666;
-
-font-size: 12px;
-
-}
-
-td:nth-child(6),
-
-td:nth-child(7),
-
-td:nth-child(8) {
-
-font-weight: bold;
-
-}
-
-tr:hover {
-
-background-color: #f9fbfd;
-
-}
-
-tr.total-row {
-
-background-color: #f4e87c;
-
-font-weight: bold;
-
-border-top: 2px solid #ccc;
-
-}
-
-
-
-th:nth-child(1), td:nth-child(1) {
-
-position: sticky;
-
-left: 0;
-
-z-index: 2;
-
-}
-
-th:nth-child(1) {
-
-background-color: #f4e87c;
-
-z-index: 3;
-
-box-shadow: 2px 0 5px -2px rgba(0,0,0,0.15);
-
-}
-
-td:nth-child(1) {
-
-background-color: #ffffff;
-
-box-shadow: 2px 0 5px -2px rgba(0,0,0,0.15);
-
-}
-
-tr:hover td:nth-child(1) {
-
-background-color: #f9fbfd;
-
-}
-
-tr.total-row td:nth-child(1) {
-
-background-color: #f4e87c;
-
-}
-
-
-
-.up {
-
-color: #d32f2f !important;
-
-font-weight: bold;
-
-}
-
-.down {
-
-color: #2e7d32 !important;
-
-font-weight: bold;
-
-}
-
-.flat {
-
-color: #222222 !important;
-
-font-weight: bold;
-
-}
-
-.limit-up {
-
-background-color: #d32f2f !important;
-
-color: #ffffff !important;
-
-font-weight: bold !important;
-
-border-radius: 4px;
-
-padding: 4px 6px;
-
-}
-
-.limit-down {
-
-background-color: #2e7d32 !important;
-
-color: #ffffff !important;
-
-font-weight: bold !important;
-
-border-radius: 4px;
-
-padding: 4px 6px;
-
-}
-
-
-
-/* 下方分析圖表區 */
-
-.analytics-section {
-
-margin-top: 22px;
-
-padding-top: 18px;
-
-border-top: 1px solid #e5e7eb;
-
-}
-
-.analytics-title {
-
-font-size: 16px;
-
-font-weight: 700;
-
-margin-bottom: 12px;
-
-color: #1f2937;
-
-}
-
-.charts-grid {
-
-display: grid;
-
-grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-
-gap: 14px;
-
-}
-
-.chart-card {
-
-background: #fafafa;
-
-border: 1px solid #eceff4;
-
-border-radius: 8px;
-
-padding: 12px;
-
-}
-
-.chart-card h4 {
-
-margin: 0 0 8px 0;
-
-font-size: 14px;
-
-color: #374151;
-
-}
-
-.chart-meta {
-
-font-size: 12px;
-
-color: #6b7280;
-
-margin-bottom: 8px;
-
-}
-
-.chart-box {
-
-position: relative;
-
-height: 260px;
-
-}
-
-</style>
-
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投資資產看板</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 10px;
+      color: #333;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .header-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .btn-update {
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(46, 125, 50, 0.3);
+      transition: background-color 0.2s;
+    }
+    .btn-update:hover {
+      background-color: #1b5e20;
+    }
+    .btn-update:disabled {
+      background-color: #9e9e9e;
+      cursor: not-allowed;
+    }
+    .status-text {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* 上方總覽卡片區 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e6ebf1;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      position: relative;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    th {
+      background-color: #f4e87c;
+      color: #222;
+      font-weight: bold;
+      padding: 10px 8px;
+      text-align: right;
+      border-bottom: 2px solid #dcd060;
+    }
+    th:nth-child(1), th:nth-child(2) {
+      text-align: left;
+    }
+    td {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      text-align: right;
+    }
+    td:nth-child(1), td:nth-child(2) {
+      text-align: left;
+    }
+    td:nth-child(1) {
+      font-weight: bold;
+    }
+    td:nth-child(2) {
+      color: #666;
+      font-size: 12px;
+    }
+    td:nth-child(6),
+    td:nth-child(7),
+    td:nth-child(8) {
+      font-weight: bold;
+    }
+    tr:hover {
+      background-color: #f9fbfd;
+    }
+    tr.total-row {
+      background-color: #f4e87c;
+      font-weight: bold;
+      border-top: 2px solid #ccc;
+    }
+
+    th:nth-child(1), td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+    th:nth-child(1) {
+      background-color: #f4e87c;
+      z-index: 3;
+      box-shadow: 2px 0 5px -2px rgba(0,0,0,0.15);
+    }
+    td:nth-child(1) {
+      background-color: #ffffff;
+      box-shadow: 2px 0 5px -2px rgba(0,0,0,0.15);
+    }
+    tr:hover td:nth-child(1) {
+      background-color: #f9fbfd;
+    }
+    tr.total-row td:nth-child(1) {
+      background-color: #f4e87c;
+    }
+
+    .up {
+      color: #d32f2f !important;
+      font-weight: bold;
+    }
+    .down {
+      color: #2e7d32 !important;
+      font-weight: bold;
+    }
+    .flat {
+      color: #222222 !important;
+      font-weight: bold;
+    }
+    .limit-up {
+      background-color: #d32f2f !important;
+      color: #ffffff !important;
+      font-weight: bold !important;
+      border-radius: 4px;
+      padding: 4px 6px;
+    }
+    .limit-down {
+      background-color: #2e7d32 !important;
+      color: #ffffff !important;
+      font-weight: bold !important;
+      border-radius: 4px;
+      padding: 4px 6px;
+    }
+
+    /* 下方分析圖表區 */
+    .analytics-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .analytics-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #1f2937;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .chart-card {
+      background: #fafafa;
+      border: 1px solid #eceff4;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .chart-card h4 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #374151;
+    }
+    .chart-meta {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .chart-box {
+      position: relative;
+      height: 260px;
+    }
+  </style>
 </head>
-
 <body>
 
-
-
 <div class="container">
+  <div class="header-bar">
+    <button id="updateBtn" class="btn-update" onclick="updateData()">🔄 更新最新股價與淨值</button>
+    <div id="statusText" class="status-text">資料載入中...</div>
+  </div>
 
-<div class="header-bar">
+  <!-- 表格上方：核心總覽卡片 -->
+  <div id="summaryGrid" class="summary-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">總市值</div>
+      <div id="kpiMarketVal" class="kpi-value">--</div>
+      <div id="kpiTopShare" class="kpi-sub">載入中...</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">未實現損益</div>
+      <div id="kpiUnrealized" class="kpi-value">--</div>
+      <div id="kpiRoi" class="kpi-sub">獲利率：--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">已實現損益</div>
+      <div id="kpiRealized" class="kpi-value">--</div>
+      <div id="kpiTotalGain" class="kpi-sub">合計損益：--</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">淨投入本金（成本−已實現）</div>
+      <div id="kpiNetCost" class="kpi-value">--</div>
+      <div id="kpiCost" class="kpi-sub">目前成本：--</div>
+    </div>
+  </div>
 
-<button id="updateBtn" class="btn-update" onclick="updateData()">🔄 更新最新股價與淨值</button>
+  <!-- 中間：原有明細表 -->
+  <div class="table-wrapper">
+    <table id="portfolioTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
 
-<div id="statusText" class="status-text">資料載入中...</div>
+  <!-- 表格下方：視覺化分析圖表 -->
+  <div id="analyticsSection" class="analytics-section">
+    <div class="analytics-title">📊 投資組合結構與損益分析</div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h4>核心 ETF/基金 vs. 個股衛星</h4>
+        <div id="bucketSummaryText" class="chart-meta">計算中...</div>
+        <div class="chart-box">
+          <canvas id="bucketChart"></canvas>
+        </div>
+      </div>
 
+      <div class="chart-card">
+        <h4>各標的總獲利貢獻（未實現＋已實現）</h4>
+        <div class="chart-meta">正數為紅、負數為綠（依總獲利排序）</div>
+        <div class="chart-box">
+          <canvas id="contribChart"></canvas>
+        </div>
+      </div>
+
+      <div id="historyCard" class="chart-card" style="display:none;">
+        <h4>歷史總市值走勢</h4>
+        <div id="historyMetaText" class="chart-meta">來自「歷史股價」工作表</div>
+        <div class="chart-box">
+          <canvas id="historyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-
-
-
-<!-- 表格上方：核心總覽卡片 -->
-
-<div id="summaryGrid" class="summary-grid">
-
-<div class="kpi-card">
-
-<div class="kpi-label">總市值</div>
-
-<div id="kpiMarketVal" class="kpi-value">--</div>
-
-<div id="kpiTopShare" class="kpi-sub">載入中...</div>
-
-</div>
-
-<div class="kpi-card">
-
-<div class="kpi-label">未實現損益</div>
-
-<div id="kpiUnrealized" class="kpi-value">--</div>
-
-<div id="kpiRoi" class="kpi-sub">獲利率：--</div>
-
-</div>
-
-<div class="kpi-card">
-
-<div class="kpi-label">已實現損益</div>
-
-<div id="kpiRealized" class="kpi-value">--</div>
-
-<div id="kpiTotalGain" class="kpi-sub">合計損益：--</div>
-
-</div>
-
-<div class="kpi-card">
-
-<div class="kpi-label">淨投入本金（成本−已實現）</div>
-
-<div id="kpiNetCost" class="kpi-value">--</div>
-
-<div id="kpiCost" class="kpi-sub">目前成本：--</div>
-
-</div>
-
-</div>
-
-
-
-<!-- 中間：原有明細表 -->
-
-<div class="table-wrapper">
-
-<table id="portfolioTable">
-
-<thead id="tableHead"></thead>
-
-<tbody id="tableBody"></tbody>
-
-</table>
-
-</div>
-
-
-
-<!-- 表格下方：視覺化分析圖表 -->
-
-<div id="analyticsSection" class="analytics-section">
-
-<div class="analytics-title">📊 投資組合結構與損益分析</div>
-
-<div class="charts-grid">
-
-<div class="chart-card">
-
-<h4>核心 ETF/基金 vs. 個股衛星</h4>
-
-<div id="bucketSummaryText" class="chart-meta">計算中...</div>
-
-<div class="chart-box">
-
-<canvas id="bucketChart"></canvas>
-
-</div>
-
-</div>
-
-
-
-<div class="chart-card">
-
-<h4>各標的總獲利貢獻（未實現＋已實現）</h4>
-
-<div class="chart-meta">正數為紅、負數為綠（依總獲利排序）</div>
-
-<div class="chart-box">
-
-<canvas id="contribChart"></canvas>
-
-</div>
-
-</div>
-
-
-
-<div id="historyCard" class="chart-card" style="display:none;">
-
-<h4>歷史總市值走勢</h4>
-
-<div id="historyMetaText" class="chart-meta">來自「歷史股價」工作表</div>
-
-<div class="chart-box">
-
-<canvas id="historyChart"></canvas>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-
 
 <script>
-
-var API_URL = 'https://script.google.com/macros/s/AKfycbzKYstBDgdBzXoVQwAF8oUrnPw8qVtqPUHH2n64Jva6OX5f55wsK7P-fKpOePdU0u1o/exec';
-
-
-
-var bucketChartInstance = null;
-
-var contribChartInstance = null;
-
-var historyChartInstance = null;
-
-
-
-var CORE_CODES = ['0050', '006208', '009826', 'VOO', 'VWRA', 'TISA0050', '基富通'];
-
-
-
-function parseAccountingNumber(str) {
-
-var s = String(str || '').trim();
-
-if (s === '') return NaN;
-
-var isNegative = false;
-
-if (s.indexOf('(') > -1 && s.indexOf(')') > -1) {
-
-isNegative = true;
-
-s = s.replace(/[()]/g, '');
-
-}
-
-s = s.replace(/[,%]/g, '').trim();
-
-var num = parseFloat(s);
-
-if (isNaN(num)) return NaN;
-
-return isNegative ? -Math.abs(num) : num;
-
-}
-
-
-
-function cleanPositiveText(str) {
-
-return String(str || '').replace(/[()-]/g, '').trim();
-
-}
-
-
-
-function formatInt(num) {
-
-if (isNaN(num)) return '--';
-
-return Math.round(num).toLocaleString('en-US');
-
-}
-
-
-
-function formatSignedInt(num) {
-
-if (isNaN(num)) return '--';
-
-var r = Math.round(num);
-
-return (r > 0 ? '+' : '') + r.toLocaleString('en-US');
-
-}
-
-
-
-function applySignClass(el, num) {
-
-el.classList.remove('up', 'down', 'flat');
-
-if (isNaN(num)) return;
-
-if (num > 0) el.classList.add('up');
-
-else if (num < 0) el.classList.add('down');
-
-else el.classList.add('flat');
-
-}
-
-
-
-window.onload = function() {
-
-fetchData('getData');
-
-};
-
-
-
-function updateData() {
-
-var btn = document.getElementById('updateBtn');
-
-var status = document.getElementById('statusText');
-
-btn.disabled = true;
-
-btn.innerText = '⏳ 正在抓取最新報價並比對...';
-
-status.innerText = '更新中，請稍候...';
-
-
-
-fetchData('updateData', function() {
-
-btn.disabled = false;
-
-btn.innerText = '🔄 更新最新股價與淨值';
-
-});
-
-}
-
-
-
-function fetchData(action, callback) {
-
-fetch(API_URL + '?action=' + action)
-
-.then(response => response.json())
-
-.then(data => {
-
-renderTable(data);
-
-renderSummaryAndCharts(data);
-
-if (callback) callback();
-
-})
-
-.catch(err => {
-
-handleError(err);
-
-var btn = document.getElementById('updateBtn');
-
-btn.disabled = false;
-
-btn.innerText = '🔄 更新最新股價與淨值';
-
-});
-
-}
-
-
-
-function renderTable(data) {
-
-var rows = data.rows;
-
-document.getElementById('statusText').innerText = '最後更新時間：' + data.updatedAt;
-
-
-
-var thead = document.getElementById('tableHead');
-
-var tbody = document.getElementById('tableBody');
-
-thead.innerHTML = '';
-
-tbody.innerHTML = '';
-
-
-
-if (!rows || rows.length === 0) return;
-
-
-
-var trHead = document.createElement('tr');
-
-for (var c = 0; c < 12; c++) {
-
-var th = document.createElement('th');
-
-th.innerText = rows[0][c] || '';
-
-trHead.appendChild(th);
-
-}
-
-thead.appendChild(trHead);
-
-
-
-var renderLimit = Math.min(rows.length, 23);
-
-for (var r = 1; r < renderLimit; r++) {
-
-var tr = document.createElement('tr');
-
-var isTotalRow = (r === renderLimit - 1 || String(rows[r][0]).indexOf('總') > -1);
-
-if (isTotalRow) {
-
-tr.className = 'total-row';
-
-}
-
-
-
-var currPrice = parseAccountingNumber(rows[r][2]);
-
-var prevClose = parseAccountingNumber(rows[r][12]);
-
-var pctVal = parseAccountingNumber(rows[r][4]);
-
-var stockCodeStr = String(rows[r][0] || '').trim().toUpperCase();
-
-
-
-var isUsOrFx = (stockCodeStr === 'VOO' || stockCodeStr === 'VWRA' || stockCodeStr === 'GOOGL' || stockCodeStr === 'MU' || stockCodeStr === 'NVDA' || stockCodeStr === 'TSM' || stockCodeStr.indexOf('=X') > -1);
-
-var isLimitUp = (!isUsOrFx && !isNaN(pctVal) && pctVal >= 9.85);
-
-var isLimitDown = (!isUsOrFx && !isNaN(pctVal) && pctVal <= -9.85);
-
-
-
-for (var c = 0; c < 12; c++) {
-
-var td = document.createElement('td');
-
-var cellVal = rows[r][c] || '';
-
-td.innerText = cellVal;
-
-
-
-if (!isTotalRow) {
-
-if (c === 0 || c === 2) {
-
-if (isLimitUp) {
-
-td.className = 'limit-up';
-
-} else if (isLimitDown) {
-
-td.className = 'limit-down';
-
-}
-
-}
-
-
-
-if (c === 2 && !isLimitUp && !isLimitDown) {
-
-if (!isNaN(currPrice) && !isNaN(prevClose) && prevClose > 0) {
-
-if (currPrice > prevClose) td.className = 'up';
-
-else if (currPrice < prevClose) td.className = 'down';
-
-else td.className = 'flat';
-
-}
-
-}
-
-
-
-if (c === 3 && cellVal !== '') {
-
-var diffVal = parseAccountingNumber(cellVal);
-
-if (!isNaN(diffVal)) {
-
-if (diffVal > 0) {
-
-td.className = 'up';
-
-td.innerText = '▲ ' + cleanPositiveText(cellVal);
-
-} else if (diffVal < 0) {
-
-td.className = 'down';
-
-td.innerText = '▼ ' + cleanPositiveText(cellVal);
-
-} else {
-
-td.className = 'flat';
-
-}
-
-}
-
-}
-
-
-
-if (c === 4 && cellVal !== '') {
-
-if (!isNaN(pctVal)) {
-
-if (pctVal > 0) {
-
-td.className = 'up';
-
-} else if (pctVal < 0) {
-
-td.className = 'down';
-
-td.innerText = cleanPositiveText(cellVal);
-
-} else {
-
-td.className = 'flat';
-
-}
-
-}
-
-}
-
-
-
-if (c === 8 || c === 10) {
-
-var numVal = parseAccountingNumber(cellVal);
-
-if (!isNaN(numVal)) {
-
-if (numVal > 0) td.className = 'up';
-
-else if (numVal < 0) td.className = 'down';
-
-}
-
-}
-
-} else {
-
-if (c === 7 || c === 8 || c === 10 || c === 11) {
-
-var totalNum = parseAccountingNumber(cellVal);
-
-if (!isNaN(totalNum)) {
-
-if (totalNum > 0) td.className = 'up';
-
-else if (totalNum < 0) td.className = 'down';
-
-}
-
-}
-
-}
-
-
-
-tr.appendChild(td);
-
-}
-
-tbody.appendChild(tr);
-
-}
-
-}
-
-
-
-function renderSummaryAndCharts(data) {
-
-var rows = data.rows;
-
-if (!rows || rows.length < 2) return;
-
-
-
-var renderLimit = Math.min(rows.length, 23);
-
-var totalRow = null;
-
-var holdings = [];
-
-
-
-for (var r = 1; r < renderLimit; r++) {
-
-var row = rows[r];
-
-var code = String(row[0] || '').trim();
-
-var name = String(row[1] || '').trim();
-
-if (!code && !name) continue;
-
-
-
-var isTotalRow = (r === renderLimit - 1 || code.indexOf('總') > -1);
-
-if (isTotalRow) {
-
-totalRow = row;
-
-continue;
-
-}
-
-
-
-var mv = parseAccountingNumber(row[7]);
-
-var unreal = parseAccountingNumber(row[8]);
-
-var cost = parseAccountingNumber(row[9]);
-
-var realized = parseAccountingNumber(row[11]);
-
-
-
-var hasAnyVal = (!isNaN(mv) && mv > 0) || (!isNaN(unreal) && unreal !== 0) || (!isNaN(realized) && realized !== 0);
-
-if (!hasAnyVal) continue;
-
-
-
-holdings.push({
-
-label: name ? (code + ' ' + name) : code,
-
-codeUpper: code.toUpperCase(),
-
-mv: isNaN(mv) ? 0 : mv,
-
-unreal: isNaN(unreal) ? 0 : unreal,
-
-cost: isNaN(cost) ? 0 : cost,
-
-realized: isNaN(realized) ? 0 : realized
-
-});
-
-}
-
-
-
-var sumMv = holdings.reduce((acc, x) => acc + x.mv, 0);
-
-var sumUnreal = holdings.reduce((acc, x) => acc + x.unreal, 0);
-
-var sumCost = holdings.reduce((acc, x) => acc + x.cost, 0);
-
-var sumRealized = holdings.reduce((acc, x) => acc + x.realized, 0);
-
-
-
-if (totalRow) {
-
-var tMv = parseAccountingNumber(totalRow[7]);
-
-var tUnreal = parseAccountingNumber(totalRow[8]);
-
-var tCost = parseAccountingNumber(totalRow[9]);
-
-var tRealized = parseAccountingNumber(totalRow[11]);
-
-if (!isNaN(tMv) && tMv > 0) sumMv = tMv;
-
-if (!isNaN(tUnreal)) sumUnreal = tUnreal;
-
-if (!isNaN(tCost)) sumCost = tCost;
-
-if (!isNaN(tRealized)) sumRealized = tRealized;
-
-}
-
-
-
-var roiPct = sumCost > 0 ? (sumUnreal / sumCost) * 100 : NaN;
-
-var netCost = sumCost - sumRealized;
-
-var totalGain = sumUnreal + sumRealized;
-
-
-
-var sortedByMv = holdings.slice().sort((a, b) => b.mv - a.mv);
-
-var top1 = sortedByMv[0];
-
-var top1Pct = (top1 && sumMv > 0) ? ((top1.mv / sumMv) * 100).toFixed(1) : '0.0';
-
-
-
-document.getElementById('kpiMarketVal').innerText = formatInt(sumMv);
-
-document.getElementById('kpiTopShare').innerText = top1
-
-? ('最大部位：' + top1.label + '（' + top1Pct + '%）')
-
-: '無持股部位';
-
-
-
-var unrealEl = document.getElementById('kpiUnrealized');
-
-unrealEl.innerText = formatSignedInt(sumUnreal);
-
-applySignClass(unrealEl, sumUnreal);
-
-document.getElementById('kpiRoi').innerText = '未實現獲利率：' + (isNaN(roiPct) ? '--' : ((roiPct > 0 ? '+' : '') + roiPct.toFixed(2) + '%'));
-
-
-
-var realizedEl = document.getElementById('kpiRealized');
-
-realizedEl.innerText = formatSignedInt(sumRealized);
-
-applySignClass(realizedEl, sumRealized);
-
-document.getElementById('kpiTotalGain').innerText = '未實現＋已實現：' + formatSignedInt(totalGain);
-
-
-
-document.getElementById('kpiNetCost').innerText = formatInt(netCost);
-
-document.getElementById('kpiCost').innerText = '目前總成本：' + formatInt(sumCost);
-
-
-
-// 1. 核心 ETF/基金 vs. 個股衛星
-
-var coreMv = 0;
-
-var satMv = 0;
-
-holdings.forEach(h => {
-
-var isCore = CORE_CODES.some(k => h.codeUpper.indexOf(k.toUpperCase()) > -1 || h.label.toUpperCase().indexOf(k.toUpperCase()) > -1);
-
-if (isCore) coreMv += h.mv;
-
-else satMv += h.mv;
-
-});
-
-var bucketTotal = coreMv + satMv;
-
-var corePct = bucketTotal > 0 ? ((coreMv / bucketTotal) * 100).toFixed(1) : '0.0';
-
-var satPct = bucketTotal > 0 ? ((satMv / bucketTotal) * 100).toFixed(1) : '0.0';
-
-document.getElementById('bucketSummaryText').innerText =
-
-'核心 ETF/基金：' + formatInt(coreMv) + '（' + corePct + '%）｜ 個股衛星：' + formatInt(satMv) + '（' + satPct + '%）';
-
-
-
-if (bucketChartInstance) bucketChartInstance.destroy();
-
-bucketChartInstance = new Chart(document.getElementById('bucketChart').getContext('2d'), {
-
-type: 'doughnut',
-
-data: {
-
-labels: ['核心 ETF / 基金', '個股衛星'],
-
-datasets: [{
-
-data: [Math.round(coreMv), Math.round(satMv)],
-
-backgroundColor: ['#2563eb', '#f59e0b'],
-
-borderWidth: 1
-
-}]
-
-},
-
-options: {
-
-responsive: true,
-
-maintainAspectRatio: false,
-
-plugins: {
-
-legend: { position: 'bottom' }
-
-}
-
-}
-
-});
-
-
-
-// 2. 各標的總獲利貢獻（未實現＋已實現）
-
-var contribList = holdings
-
-.map(h => ({ label: h.label, totalPnl: h.unreal + h.realized }))
-
-.filter(x => Math.abs(x.totalPnl) > 0)
-
-.sort((a, b) => b.totalPnl - a.totalPnl);
-
-
-
-if (contribChartInstance) contribChartInstance.destroy();
-
-contribChartInstance = new Chart(document.getElementById('contribChart').getContext('2d'), {
-
-type: 'bar',
-
-data: {
-
-labels: contribList.map(x => x.label),
-
-datasets: [{
-
-label: '總損益（未實現＋已實現）',
-
-data: contribList.map(x => Math.round(x.totalPnl)),
-
-backgroundColor: contribList.map(x => x.totalPnl >= 0 ? '#d32f2f' : '#2e7d32')
-
-}]
-
-},
-
-options: {
-
-responsive: true,
-
-maintainAspectRatio: false,
-
-plugins: {
-
-legend: { display: false }
-
-},
-
-scales: {
-
-x: {
-
-ticks: { maxRotation: 45, minRotation: 30, font: { size: 10 } }
-
-}
-
-}
-
-}
-
-});
-
-
-
-// 3. 歷史總市值走勢（若後端有提供 data.history 陣列則顯示）
-
-var histCard = document.getElementById('historyCard');
-
-if (Array.isArray(data.history) && data.history.length >= 2) {
-
-histCard.style.display = 'block';
-
-var labels = data.history.map(h => h.date);
-
-var values = data.history.map(h => h.totalMarketValue);
-
-if (historyChartInstance) historyChartInstance.destroy();
-
-historyChartInstance = new Chart(document.getElementById('historyChart').getContext('2d'), {
-
-type: 'line',
-
-data: {
-
-labels: labels,
-
-datasets: [{
-
-label: '總市值',
-
-data: values,
-
-borderColor: '#1d4ed8',
-
-backgroundColor: 'rgba(29, 78, 216, 0.1)',
-
-tension: 0.25,
-
-fill: true
-
-}]
-
-},
-
-options: {
-
-responsive: true,
-
-maintainAspectRatio: false,
-
-plugins: {
-
-legend: { display: false }
-
-}
-
-}
-
-});
-
-} else {
-
-histCard.style.display = 'none';
-
-}
-
-}
-
-
-
-function handleError(err) {
-
-document.getElementById('statusText').innerText = '發生錯誤：' + err.message;
-
-}
-
+  var API_URL = 'https://script.google.com/macros/s/AKfycbzKYstBDgdBzXoVQwAF8oUrnPw8qVtqPUHH2n64Jva6OX5f55wsK7P-fKpOePdU0u1o/exec';
+
+  var bucketChartInstance = null;
+  var contribChartInstance = null;
+  var historyChartInstance = null;
+
+  var CORE_CODES = ['0050', '006208', '009826', 'VOO', 'VWRA', 'TISA0050', '基富通'];
+
+  function parseAccountingNumber(str) {
+    var s = String(str || '').trim();
+    if (s === '') return NaN;
+    var isNegative = false;
+    if (s.indexOf('(') > -1 && s.indexOf(')') > -1) {
+      isNegative = true;
+      s = s.replace(/[()]/g, '');
+    }
+    s = s.replace(/[,%]/g, '').trim();
+    var num = parseFloat(s);
+    if (isNaN(num)) return NaN;
+    return isNegative ? -Math.abs(num) : num;
+  }
+
+  function cleanPositiveText(str) {
+    return String(str || '').replace(/[()-]/g, '').trim();
+  }
+
+  function formatInt(num) {
+    if (isNaN(num)) return '--';
+    return Math.round(num).toLocaleString('en-US');
+  }
+
+  function formatSignedInt(num) {
+    if (isNaN(num)) return '--';
+    var r = Math.round(num);
+    return (r > 0 ? '+' : '') + r.toLocaleString('en-US');
+  }
+
+  function applySignClass(el, num) {
+    el.classList.remove('up', 'down', 'flat');
+    if (isNaN(num)) return;
+    if (num > 0) el.classList.add('up');
+    else if (num < 0) el.classList.add('down');
+    else el.classList.add('flat');
+  }
+
+  window.onload = function() {
+    fetchData('getData');
+  };
+
+  function updateData() {
+    var btn = document.getElementById('updateBtn');
+    var status = document.getElementById('statusText');
+    btn.disabled = true;
+    btn.innerText = '⏳ 正在抓取最新報價並比對...';
+    status.innerText = '更新中，請稍候...';
+
+    fetchData('updateData', function() {
+      btn.disabled = false;
+      btn.innerText = '🔄 更新最新股價與淨值';
+    });
+  }
+
+  function fetchData(action, callback) {
+    fetch(API_URL + '?action=' + action)
+      .then(response => response.json())
+      .then(data => {
+        renderTable(data);
+        renderSummaryAndCharts(data);
+        if (callback) callback();
+      })
+      .catch(err => {
+        handleError(err);
+        var btn = document.getElementById('updateBtn');
+        btn.disabled = false;
+        btn.innerText = '🔄 更新最新股價與淨值';
+      });
+  }
+
+  function renderTable(data) {
+    var rows = data.rows;
+    document.getElementById('statusText').innerText = '最後更新時間：' + data.updatedAt;
+
+    var thead = document.getElementById('tableHead');
+    var tbody = document.getElementById('tableBody');
+    thead.innerHTML = '';
+    tbody.innerHTML = '';
+
+    if (!rows || rows.length === 0) return;
+
+    var trHead = document.createElement('tr');
+    for (var c = 0; c < 12; c++) {
+      var th = document.createElement('th');
+      th.innerText = rows[0][c] || '';
+      trHead.appendChild(th);
+    }
+    thead.appendChild(trHead);
+
+    var renderLimit = Math.min(rows.length, 23);
+    for (var r = 1; r < renderLimit; r++) {
+      var tr = document.createElement('tr');
+      var isTotalRow = (r === renderLimit - 1 || String(rows[r][0]).indexOf('總') > -1);
+      if (isTotalRow) {
+        tr.className = 'total-row';
+      }
+
+      var currPrice = parseAccountingNumber(rows[r][2]);
+      var prevClose = parseAccountingNumber(rows[r][12]);
+      var pctVal = parseAccountingNumber(rows[r][4]);
+      var stockCodeStr = String(rows[r][0] || '').trim().toUpperCase();
+
+      var isUsOrFx = (stockCodeStr === 'VOO' || stockCodeStr === 'VWRA' || stockCodeStr === 'GOOGL' || stockCodeStr === 'MU' || stockCodeStr === 'NVDA' || stockCodeStr === 'TSM' || stockCodeStr.indexOf('=X') > -1);
+      var isLimitUp = (!isUsOrFx && !isNaN(pctVal) && pctVal >= 9.85);
+      var isLimitDown = (!isUsOrFx && !isNaN(pctVal) && pctVal <= -9.85);
+
+      for (var c = 0; c < 12; c++) {
+        var td = document.createElement('td');
+        var cellVal = rows[r][c] || '';
+        td.innerText = cellVal;
+
+        if (!isTotalRow) {
+          if (c === 0 || c === 2) {
+            if (isLimitUp) {
+              td.className = 'limit-up';
+            } else if (isLimitDown) {
+              td.className = 'limit-down';
+            }
+          }
+
+          if (c === 2 && !isLimitUp && !isLimitDown) {
+            if (!isNaN(currPrice) && !isNaN(prevClose) && prevClose > 0) {
+              if (currPrice > prevClose) td.className = 'up';
+              else if (currPrice < prevClose) td.className = 'down';
+              else td.className = 'flat';
+            }
+          }
+
+          if (c === 3 && cellVal !== '') {
+            var diffVal = parseAccountingNumber(cellVal);
+            if (!isNaN(diffVal)) {
+              if (diffVal > 0) {
+                td.className = 'up';
+                td.innerText = '▲ ' + cleanPositiveText(cellVal);
+              } else if (diffVal < 0) {
+                td.className = 'down';
+                td.innerText = '▼ ' + cleanPositiveText(cellVal);
+              } else {
+                td.className = 'flat';
+              }
+            }
+          }
+
+          if (c === 4 && cellVal !== '') {
+            if (!isNaN(pctVal)) {
+              if (pctVal > 0) {
+                td.className = 'up';
+              } else if (pctVal < 0) {
+                td.className = 'down';
+                td.innerText = cleanPositiveText(cellVal);
+              } else {
+                td.className = 'flat';
+              }
+            }
+          }
+
+          if (c === 8 || c === 10) {
+            var numVal = parseAccountingNumber(cellVal);
+            if (!isNaN(numVal)) {
+              if (numVal > 0) td.className = 'up';
+              else if (numVal < 0) td.className = 'down';
+            }
+          }
+        } else {
+          if (c === 7 || c === 8 || c === 10 || c === 11) {
+            var totalNum = parseAccountingNumber(cellVal);
+            if (!isNaN(totalNum)) {
+              if (totalNum > 0) td.className = 'up';
+              else if (totalNum < 0) td.className = 'down';
+            }
+          }
+        }
+
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderSummaryAndCharts(data) {
+    var rows = data.rows;
+    if (!rows || rows.length < 2) return;
+
+    var renderLimit = Math.min(rows.length, 23);
+    var totalRow = null;
+    var holdings = [];
+
+    for (var r = 1; r < renderLimit; r++) {
+      var row = rows[r];
+      var code = String(row[0] || '').trim();
+      var name = String(row[1] || '').trim();
+      if (!code && !name) continue;
+
+      var isTotalRow = (r === renderLimit - 1 || code.indexOf('總') > -1);
+      if (isTotalRow) {
+        totalRow = row;
+        continue;
+      }
+
+      var mv = parseAccountingNumber(row[7]);
+      var unreal = parseAccountingNumber(row[8]);
+      var cost = parseAccountingNumber(row[9]);
+      var realized = parseAccountingNumber(row[11]);
+
+      var hasAnyVal = (!isNaN(mv) && mv > 0) || (!isNaN(unreal) && unreal !== 0) || (!isNaN(realized) && realized !== 0);
+      if (!hasAnyVal) continue;
+
+      holdings.push({
+        label: name ? (code + ' ' + name) : code,
+        codeUpper: code.toUpperCase(),
+        mv: isNaN(mv) ? 0 : mv,
+        unreal: isNaN(unreal) ? 0 : unreal,
+        cost: isNaN(cost) ? 0 : cost,
+        realized: isNaN(realized) ? 0 : realized
+      });
+    }
+
+    var sumMv = holdings.reduce((acc, x) => acc + x.mv, 0);
+    var sumUnreal = holdings.reduce((acc, x) => acc + x.unreal, 0);
+    var sumCost = holdings.reduce((acc, x) => acc + x.cost, 0);
+    var sumRealized = holdings.reduce((acc, x) => acc + x.realized, 0);
+
+    if (totalRow) {
+      var tMv = parseAccountingNumber(totalRow[7]);
+      var tUnreal = parseAccountingNumber(totalRow[8]);
+      var tCost = parseAccountingNumber(totalRow[9]);
+      var tRealized = parseAccountingNumber(totalRow[11]);
+      if (!isNaN(tMv) && tMv > 0) sumMv = tMv;
+      if (!isNaN(tUnreal)) sumUnreal = tUnreal;
+      if (!isNaN(tCost)) sumCost = tCost;
+      if (!isNaN(tRealized)) sumRealized = tRealized;
+    }
+
+    var roiPct = sumCost > 0 ? (sumUnreal / sumCost) * 100 : NaN;
+    var netCost = sumCost - sumRealized;
+    var totalGain = sumUnreal + sumRealized;
+
+    var sortedByMv = holdings.slice().sort((a, b) => b.mv - a.mv);
+    var top1 = sortedByMv[0];
+    var top1Pct = (top1 && sumMv > 0) ? ((top1.mv / sumMv) * 100).toFixed(1) : '0.0';
+
+    document.getElementById('kpiMarketVal').innerText = formatInt(sumMv);
+    document.getElementById('kpiTopShare').innerText = top1
+      ? ('最大部位：' + top1.label + '（' + top1Pct + '%）')
+      : '無持股部位';
+
+    var unrealEl = document.getElementById('kpiUnrealized');
+    unrealEl.innerText = formatSignedInt(sumUnreal);
+    applySignClass(unrealEl, sumUnreal);
+    document.getElementById('kpiRoi').innerText = '未實現獲利率：' + (isNaN(roiPct) ? '--' : ((roiPct > 0 ? '+' : '') + roiPct.toFixed(2) + '%'));
+
+    var realizedEl = document.getElementById('kpiRealized');
+    realizedEl.innerText = formatSignedInt(sumRealized);
+    applySignClass(realizedEl, sumRealized);
+    document.getElementById('kpiTotalGain').innerText = '未實現＋已實現：' + formatSignedInt(totalGain);
+
+    document.getElementById('kpiNetCost').innerText = formatInt(netCost);
+    document.getElementById('kpiCost').innerText = '目前總成本：' + formatInt(sumCost);
+
+    // 1. 核心 ETF/基金 vs. 個股衛星
+    var coreMv = 0;
+    var satMv = 0;
+    holdings.forEach(h => {
+      var isCore = CORE_CODES.some(k => h.codeUpper.indexOf(k.toUpperCase()) > -1 || h.label.toUpperCase().indexOf(k.toUpperCase()) > -1);
+      if (isCore) coreMv += h.mv;
+      else satMv += h.mv;
+    });
+    var bucketTotal = coreMv + satMv;
+    var corePct = bucketTotal > 0 ? ((coreMv / bucketTotal) * 100).toFixed(1) : '0.0';
+    var satPct = bucketTotal > 0 ? ((satMv / bucketTotal) * 100).toFixed(1) : '0.0';
+    document.getElementById('bucketSummaryText').innerText =
+      '核心 ETF/基金：' + formatInt(coreMv) + '（' + corePct + '%）｜ 個股衛星：' + formatInt(satMv) + '（' + satPct + '%）';
+
+    if (bucketChartInstance) bucketChartInstance.destroy();
+    bucketChartInstance = new Chart(document.getElementById('bucketChart').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['核心 ETF / 基金', '個股衛星'],
+        datasets: [{
+          data: [Math.round(coreMv), Math.round(satMv)],
+          backgroundColor: ['#2563eb', '#f59e0b'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    // 2. 各標的總獲利貢獻（未實現＋已實現）
+    var contribList = holdings
+      .map(h => ({ label: h.label, totalPnl: h.unreal + h.realized }))
+      .filter(x => Math.abs(x.totalPnl) > 0)
+      .sort((a, b) => b.totalPnl - a.totalPnl);
+
+    if (contribChartInstance) contribChartInstance.destroy();
+    contribChartInstance = new Chart(document.getElementById('contribChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: contribList.map(x => x.label),
+        datasets: [{
+          label: '總損益（未實現＋已實現）',
+          data: contribList.map(x => Math.round(x.totalPnl)),
+          backgroundColor: contribList.map(x => x.totalPnl >= 0 ? '#d32f2f' : '#2e7d32')
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            ticks: {
+              autoSkip: false,
+              maxRotation: 55,
+              minRotation: 45,
+              font: { size: 8 }
+            }
+          }
+        }
+      }
+    });
+
+    // 3. 歷史總市值走勢（若後端有提供 data.history 陣列則顯示）
+    var histCard = document.getElementById('historyCard');
+    if (Array.isArray(data.history) && data.history.length >= 2) {
+      histCard.style.display = 'block';
+      var labels = data.history.map(h => h.date);
+      var values = data.history.map(h => h.totalMarketValue);
+      if (historyChartInstance) historyChartInstance.destroy();
+      historyChartInstance = new Chart(document.getElementById('historyChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '總市值',
+            data: values,
+            borderColor: '#1d4ed8',
+            backgroundColor: 'rgba(29, 78, 216, 0.1)',
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    } else {
+      histCard.style.display = 'none';
+    }
+  }
+
+  function handleError(err) {
+    document.getElementById('statusText').innerText = '發生錯誤：' + err.message;
+  }
 </script>
 
-
-
 </body>
-
 </html>
