@@ -317,6 +317,23 @@
     return String(str || '').replace(/[()-]/g, '').trim();
   }
 
+  function formatShortLabel(code, name) {
+    var cleanCode = String(code || '').trim().replace(/\.(TW|TWO|L)$/i, '');
+    var cleanName = String(name || '').trim();
+
+    if (cleanName) {
+      // 若名稱裡包含代號或後綴，只取第一段簡稱
+      var firstPart = cleanName.split(/\s+/)[0].replace(/\.(TW|TWO|L)$/i, '');
+      // 若第一段剛好與代號相同且還有第二段，取第二段；否則直接用第一段
+      var parts = cleanName.split(/\s+/);
+      if (parts.length > 1 && firstPart.toUpperCase() === cleanCode.toUpperCase()) {
+        return parts[1].replace(/\.(TW|TWO|L)$/i, '');
+      }
+      return firstPart;
+    }
+    return cleanCode;
+  }
+
   function formatInt(num) {
     if (isNaN(num)) return '--';
     return Math.round(num).toLocaleString('en-US');
@@ -507,7 +524,8 @@
       if (!hasAnyVal) continue;
 
       holdings.push({
-        label: name ? (code + ' ' + name) : code,
+        label: formatShortLabel(code, name),
+        fullName: name ? (code + ' ' + name) : code,
         codeUpper: code.toUpperCase(),
         mv: isNaN(mv) ? 0 : mv,
         unreal: isNaN(unreal) ? 0 : unreal,
@@ -562,7 +580,7 @@
     var coreMv = 0;
     var satMv = 0;
     holdings.forEach(h => {
-      var isCore = CORE_CODES.some(k => h.codeUpper.indexOf(k.toUpperCase()) > -1 || h.label.toUpperCase().indexOf(k.toUpperCase()) > -1);
+      var isCore = CORE_CODES.some(k => h.codeUpper.indexOf(k.toUpperCase()) > -1 || h.fullName.toUpperCase().indexOf(k.toUpperCase()) > -1);
       if (isCore) coreMv += h.mv;
       else satMv += h.mv;
     });
@@ -617,7 +635,7 @@
         },
         scales: {
           x: {
-            ticks: { maxRotation: 45, minRotation: 30, font: { size: 10 } }
+            ticks: { maxRotation: 25, minRotation: 0, font: { size: 11 } }
           }
         }
       }
